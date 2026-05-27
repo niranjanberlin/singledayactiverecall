@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Day Recall Planner</title>
+
+  <style>
+    :root {
+      --bg: #111827;
+      --card: rgba(255, 255, 255, 0.08);
+      --border: rgba(255, 255, 255, 0.16);
+      --text: #f8fafc;
+      --muted: #cbd5e1;
+      --blue: #38bdf8;
+      --purple: #a78bfa;
+      --input: #0f172a;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: system-ui, Arial, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at top left, rgba(56, 189, 248, 0.22), transparent 35%),
+        radial-gradient(circle at bottom right, rgba(167, 139, 250, 0.20), transparent 35%),
+        linear-gradient(135deg, #020617, #111827);
+      color: var(--text);
+      padding: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 950px;
+      display: grid;
+      grid-template-columns: 1fr 1.2fr;
+      gap: 20px;
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 24px;
+      backdrop-filter: blur(14px);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--blue);
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+
+    h1 {
+      font-size: clamp(28px, 5vw, 46px);
+      line-height: 1.1;
+      margin-bottom: 10px;
+    }
+
+    .sub {
+      color: var(--muted);
+      line-height: 1.6;
+      margin-bottom: 20px;
+    }
+
+    label {
+      display: block;
+      font-size: 14px;
+      font-weight: 700;
+      margin: 14px 0 7px;
+      color: #e2e8f0;
+    }
+
+    input {
+      width: 100%;
+      padding: 13px 14px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      outline: none;
+      background: var(--input);
+      color: var(--text);
+      font-size: 16px;
+    }
+
+    input::placeholder {
+      color: #64748b;
+    }
+
+    input:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.16);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    button {
+      width: 100%;
+      margin-top: 18px;
+      border: none;
+      border-radius: 16px;
+      padding: 14px;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      color: #020617;
+      background: linear-gradient(135deg, var(--blue), var(--purple));
+      transition: 0.25s;
+    }
+
+    button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 30px rgba(56, 189, 248, 0.25);
+    }
+
+    .reset {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+      margin-top: 10px;
+    }
+
+    .reset:hover {
+      background: rgba(255, 255, 255, 0.06);
+      box-shadow: none;
+    }
+
+    .timeline {
+      display: grid;
+      gap: 14px;
+      margin-top: 10px;
+    }
+
+    .recall-card {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 16px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid var(--border);
+    }
+
+    .number {
+      min-width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      background: rgba(56, 189, 248, 0.16);
+      color: var(--blue);
+      font-weight: 900;
+      font-size: 18px;
+    }
+
+    .info {
+      flex: 1;
+    }
+
+    .info h3 {
+      font-size: 16px;
+      margin-bottom: 4px;
+    }
+
+    .info p {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .time {
+      font-size: 20px;
+      font-weight: 900;
+      color: var(--blue);
+      white-space: nowrap;
+    }
+
+    .empty {
+      color: var(--muted);
+      text-align: center;
+      padding: 45px 10px;
+      line-height: 1.7;
+    }
+
+    .footer-note {
+      margin-top: 18px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.6;
+      text-align: center;
+    }
+
+    @media (max-width: 800px) {
+      body {
+        padding: 14px;
+        align-items: flex-start;
+      }
+
+      .app {
+        grid-template-columns: 1fr;
+      }
+
+      .panel {
+        padding: 20px;
+        border-radius: 20px;
+      }
+
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+
+      .recall-card {
+        align-items: flex-start;
+      }
+
+      .time {
+        font-size: 18px;
+      }
+    }
+
+    @media (max-width: 420px) {
+      .recall-card {
+        display: grid;
+        grid-template-columns: 42px 1fr;
+      }
+
+      .time {
+        grid-column: 2;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <main class="app">
+
+    <section class="panel">
+      <span class="badge">ACTIVE RECALL SYSTEM</span>
+
+      <h1>Build your memory today.</h1>
+
+      <p class="sub">
+        Enter your study time. This planner creates your same-day recall schedule:
+        immediate recall, short gap recall, 2-hour recall, and sleep recall.
+      </p>
+
+      <label>Topic Name</label>
+      <input type="text" id="topic" placeholder="Example: Responsibility Accounting">
+
+      <label>Study Time</label>
+      <input type="time" id="studyTime">
+
+      <div class="grid-2">
+        <div>
+          <label>1st Recall Gap</label>
+          <input type="number" id="gap1" value="10">
+        </div>
+
+        <div>
+          <label>2nd Recall Gap</label>
+          <input type="number" id="gap2" value="30">
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <label>3rd Recall Gap</label>
+          <input type="number" id="gap3" value="120">
+        </div>
+
+        <div>
+          <label>Sleep Recall Time</label>
+          <input type="time" id="sleepTime" value="22:30">
+        </div>
+      </div>
+
+      <button onclick="createPlan()">Create Recall Plan</button>
+      <button class="reset" onclick="resetPlan()">Reset</button>
+
+      <p class="footer-note">
+        Best default gap: 10 min → 30 min → 2 hours → before sleep.
+      </p>
+    </section>
+
+    <section class="panel">
+      <span class="badge">TODAY’S PLAN</span>
+
+      <div id="output">
+        <div class="empty">
+          Your recall plan will appear here. <br>
+          Study once. Recall many times. Memory becomes strong.
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    function createPlan() {
+      const topic = document.getElementById("topic").value || "Today’s Topic";
+      const studyTime = document.getElementById("studyTime").value;
+
+      const gap1 = Number(document.getElementById("gap1").value);
+      const gap2 = Number(document.getElementById("gap2").value);
+      const gap3 = Number(document.getElementById("gap3").value);
+      const sleepTime = document.getElementById("sleepTime").value;
+
+      if (!studyTime) {
+        alert("Enter your study time first.");
+        return;
+      }
+
+      const start = convertToDate(studyTime);
+
+      const plan = [
+        {
+          title: "1st Recall",
+          note: "Close the book and recall the main idea.",
+          time: formatTime(addMinutes(start, gap1))
+        },
+        {
+          title: "2nd Recall",
+          note: "Recall headings and important points.",
+          time: formatTime(addMinutes(start, gap2))
+        },
+        {
+          title: "3rd Recall",
+          note: "Write or speak the answer without seeing book.",
+          time: formatTime(addMinutes(start, gap3))
+        },
+        {
+          title: "Sleep Recall",
+          note: "Final 5-minute memory lock before sleep.",
+          time: formatTime(convertToDate(sleepTime))
+        }
+      ];
+
+      let html = `
+        <h2 style="margin-bottom: 14px;">${topic}</h2>
+        <div class="timeline">
+      `;
+
+      plan.forEach((item, index) => {
+        html += `
+          <div class="recall-card">
+            <div class="number">${index + 1}</div>
+            <div class="info">
+              <h3>${item.title}</h3>
+              <p>${item.note}</p>
+            </div>
+            <div class="time">${item.time}</div>
+          </div>
+        `;
+      });
+
+      html += `
+        </div>
+        <p class="footer-note">
+          Formula: Read → Hide → Recall → Check → Correct.
+        </p>
+      `;
+
+      document.getElementById("output").innerHTML = html;
+    }
+
+    function convertToDate(timeValue) {
+      const [hour, minute] = timeValue.split(":").map(Number);
+      const date = new Date();
+      date.setHours(hour, minute, 0, 0);
+      return date;
+    }
+
+    function addMinutes(date, minutes) {
+      const newDate = new Date(date);
+      newDate.setMinutes(newDate.getMinutes() + minutes);
+      return newDate;
+    }
+
+    function formatTime(date) {
+      let hour = date.getHours();
+      let minute = date.getMinutes();
+
+      const ampm = hour >= 12 ? "PM" : "AM";
+      hour = hour % 12 || 12;
+      minute = minute < 10 ? "0" + minute : minute;
+
+      return `${hour}:${minute} ${ampm}`;
+    }
+
+    function resetPlan() {
+      document.getElementById("topic").value = "";
+      document.getElementById("studyTime").value = "";
+      document.getElementById("gap1").value = 10;
+      document.getElementById("gap2").value = 30;
+      document.getElementById("gap3").value = 120;
+      document.getElementById("sleepTime").value = "22:30";
+
+      document.getElementById("output").innerHTML = `
+        <div class="empty">
+          Your recall plan will appear here. <br>
+          Study once. Recall many times. Memory becomes strong.
+        </div>
+      `;
+    }
+  </script>
+
+</body>
+</html>
